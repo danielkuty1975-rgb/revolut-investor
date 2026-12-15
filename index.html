@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Revolut Investor — demonstracyjny skaner sygnałów akcji i kryptowalut.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Revolut Investor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--muted:#9aa9bd;--line:#26364d;--green:#32d296;--red:#ff6b78;--amber:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:18px 14px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 12px}.muted,.small{color:var(--muted)}.small{font-size:12px}
+.pill{border:1px solid #28644f;color:var(--green);border-radius:20px;padding:5px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:12px 0}
+.metric{font-size:25px;font-weight:750;margin-top:5px}.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
+input,select{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0d1727;color:#fff;font:inherit}
+button{border:0;border-radius:10px;background:var(--green);color:#07150f;padding:11px 14px;font-weight:700;font:inherit;cursor:pointer}
+button.secondary{background:#26364d;color:#eef4fb}button.danger{background:#47232d;color:#ffdce0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.notice{background:#2b2517;border:1px solid #594a27;color:#f6dfaa;border-radius:12px;padding:12px;font-size:13px;line-height:1.45}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<div class="top"><div><div class="small">APLIKACJA • WERSJA 1.3 PWA</div><h1>Revolut Investor</h1><div class="muted">Skaner sygnałów • akcje + kryptowaluty</div></div><span class="pill">TRYB DEMO</span></div>
+<div class="grid">
+ <div class="card"><div class="small">Kapitał testowy</div><div class="metric">500,00 €</div></div>
+ <div class="card"><div class="small">Ryzyko / transakcję</div><div class="metric">5,00 €</div></div>
+ <div class="card"><div class="small">Pozycje demo</div><div class="metric" id="openCount">0</div></div>
+ <div class="card"><div class="small">Wynik demo</div><div class="metric" id="pnl">0,00 €</div></div>
+</div>
+<div class="notice"><b>Ważne:</b> aplikacja nie jest połączona z Revolut ani z notowaniami na żywo. Dane wpisujesz ręcznie. Nie składa zleceń i nie gwarantuje zysku. Najpierw testujemy strategię na koncie demonstracyjnym.</div>
+<section class="card">
+<h2>Dodaj instrument do skanera</h2>
+<div class="row"><div><label>Aktywo / ticker</label><input id="symbol" value="BTC" placeholder="np. BTC, AAPL"></div><div><label>Rynek</label><select id="type"><option>Krypto</option><option>Akcje</option><option>ETF</option></select></div></div>
+<div class="row"><div><label>Cena aktualna</label><input id="price" type="number" step="any" value="90000"></div><div><label>MA20</label><input id="ma" type="number" step="any" value="88000"></div><div><label>RSI (0–100)</label><input id="rsi" type="number" min="0" max="100" value="55"></div></div>
+<div class="row"><div><label>MACD</label><select id="macd"><option value="1">Dodatni / rosnący</option><option value="0">Neutralny</option><option value="-1">Ujemny / spadający</option></select></div><div><label>Wolumen</label><select id="volume"><option value="1">Powyżej średniej</option><option value="0">Normalny</option><option value="-1">Poniżej średniej</option></select></div></div>
+<div class="actions"><button id="add">Dodaj i oceń</button><button class="secondary" id="demo">Wczytaj przykłady</button></div>
+</section>
+<section class="card"><h2>Ranking obserwowanych instrumentów</h2><div class="small">Ocena techniczna 0–100. Sygnał wstępny — sprawdź koszty, spread i aktualne informacje.</div>
+<div style="overflow-x:auto"><table><thead><tr><th>Instrument</th><th>Cena</th><th>Ocena</th><th>Sygnał</th><th></th></tr></thead><tbody id="assets"><tr><td colspan="5" class="muted">Dodaj aktywo lub wczytaj przykłady.</td></tr></tbody></table></div></section>
+<section class="card"><h2>Portfel demonstracyjny</h2><div class="small">Pozycje i wyniki są zapisywane na tym urządzeniu.</div>
+<div class="row"><div><label>Kwota pozycji (€)</label><input id="amount" type="number" value="50" min="1"></div><div><label>Stop loss (%)</label><input id="sl" type="number" value="2" min="0.1" step="0.1"></div><div><label>Take profit (%)</label><input id="tp" type="number" value="4" min="0.1" step="0.1"></div></div>
+<div class="small" id="riskInfo">Przy pozycji 50 € i SL 2% szacowana strata wynosi 1 € (bez kosztów).</div>
+<div style="overflow-x:auto"><table><thead><tr><th>Aktywo</th><th>Wejście</th><th>Kwota</th><th>Status</th><th></th></tr></thead><tbody id="positions"><tr><td colspan="5" class="muted">Brak pozycji demo.</td></tr></tbody></table></div></section>
+<section class="card"><h2>Zasady strategii balanced</h2><ul class="small" style="line-height:1.8;padding-left:18px"><li>Wstępny sygnał KUP wymaga zgodności kilku wskaźników.</li><li>RSI powyżej 70 to ostrzeżenie o możliwym wykupieniu, nie automatyczny sygnał sprzedaży.</li><li>Ryzyko planowane: maksymalnie 1% kapitału, czyli 5 €.</li><li>Uwzględnij spread, prowizje i przewalutowanie.</li><li>Wyniki historyczne nie gwarantują przyszłych.</li></ul></section>
+<div class="small">PWA: po dodaniu do ekranu głównego uruchamia się jak osobna aplikacja. Dane demonstracyjne pozostają zapisane lokalnie na urządzeniu.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let assets=JSON.parse(localStorage.getItem('ri_assets')||'[]');
+let positions=JSON.parse(localStorage.getItem('ri_positions')||'[]');
+let nextId=Math.max(0,...assets.map(a=>a.id||0),...positions.map(p=>p.id||0))+1;
+function save(){localStorage.setItem('ri_assets',JSON.stringify(assets));localStorage.setItem('ri_positions',JSON.stringify(positions))}
+function evaluate(a){let score=50;score+=a.price>a.ma?15:-15;score+=a.rsi>=45&&a.rsi<=65?15:a.rsi<30?3:a.rsi>70?-18:-3;score+=a.macd*12;score+=a.volume*8;score=Math.max(0,Math.min(100,score));let signal=score>=72?'KUP — WSTĘPNY':score<=35?'UNIKAJ / REDUKUJ':'CZEKAJ';if(a.rsi>70)signal='CZEKAJ — RSI WYSOKIE';return{score,signal}}
+function render(){ $('assets').innerHTML=assets.length?assets.map(a=>{let e=evaluate(a),cls=e.signal.startsWith('KUP')?'green':e.signal.startsWith('UNIKAJ')?'red':'amber';return `<tr><td><b>${a.symbol}</b><br><span class="small">${a.type}</span></td><td>${a.price}</td><td>${e.score}/100</td><td class="${cls}">${e.signal}</td><td><button class="secondary" onclick="openPosition(${a.id})">Testuj</button></td></tr>`}).join(''):'<tr><td colspan="5" class="muted">Brak instrumentów.</td></tr>';
+$('positions').innerHTML=positions.length?positions.map(p=>`<tr><td>${p.symbol}</td><td>${p.entry}</td><td>${p.amount.toFixed(2)} €</td><td>${p.status}</td><td>${p.status==='OTWARTA'?`<button class="danger" onclick="closePosition(${p.id})">Zamknij</button>`:'—'}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">Brak pozycji demo.</td></tr>';
+$('openCount').textContent=positions.filter(p=>p.status==='OTWARTA').length;let pnl=positions.filter(p=>p.pnl!==undefined).reduce((s,p)=>s+p.pnl,0);$('pnl').textContent=(pnl>=0?'+':'')+pnl.toFixed(2)+' €';$('pnl').className='metric '+(pnl>=0?'green':'red');save()}
+function addAsset(symbol,type,price,ma,rsi,macd,volume){if(!symbol||![price,ma,rsi].every(Number.isFinite)||price<=0||ma<=0||rsi<0||rsi>100){alert('Sprawdź symbol, cenę, MA20 i RSI.');return}let old=assets.find(a=>a.symbol.toUpperCase()===symbol.toUpperCase());let obj={id:old?old.id:nextId++,symbol:symbol.toUpperCase(),type,price,ma,rsi,macd,volume};if(old)Object.assign(old,obj);else assets.push(obj);render()}
+$('add').onclick=()=>addAsset($('symbol').value.trim(),$('type').value,Number($('price').value),Number($('ma').value),Number($('rsi').value),Number($('macd').value),Number($('volume').value));
+$('demo').onclick=()=>{addAsset('BTC','Krypto',90000,88000,55,1,1);addAsset('ETH','Krypto',3200,3300,48,-1,0);addAsset('AAPL','Akcje',230,225,59,1,1);addAsset('NVDA','Akcje',140,145,73,0,1);addAsset('MSFT','Akcje',420,410,52,1,0)};
+window.openPosition=id=>{let a=assets.find(x=>x.id===id),e=evaluate(a),amount=Number($('amount').value),sl=Number($('sl').value),tp=Number($('tp').value);if(e.signal.startsWith('UNIKAJ')||e.signal.startsWith('CZEKAJ')){if(!confirm('Sygnał nie jest KUP. Dodać mimo to pozycję testową?'))return}if(!(amount>0&&sl>0&&tp>0)||amount*sl/100>5){alert('Ryzyko przekracza 5 €. Zmniejsz kwotę lub SL.');return}positions.push({id:nextId++,symbol:a.symbol,entry:a.price,amount,sl,tp,status:'OTWARTA'});render()};
+window.closePosition=id=>{let p=positions.find(x=>x.id===id),a=assets.find(x=>x.symbol===p.symbol),exit=Number(prompt('Wpisz cenę wyjścia dla '+p.symbol+':',a.price));if(!(exit>0))return;p.pnl=p.amount*(exit/p.entry-1);p.exit=exit;p.status='ZAMKNIĘTA';render()};
+$('amount').oninput=()=>{$('riskInfo').textContent=`Przy pozycji ${Number($('amount').value)||0} € i SL ${Number($('sl').value)||0}% szacowana strata wynosi ${((Number($('amount').value)||0)*(Number($('sl').value)||0)/100).toFixed(2)} € (bez kosztów).`};$('sl').oninput=$('amount').oninput;
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script></body></html>
